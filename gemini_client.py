@@ -15,13 +15,12 @@ headers = {
     "Content-Type": "application/json",
 }
 
-def ask_question(history):
-    body = {
-        "contents": history,
-         "generationConfig": {
-        "responseMimeType": "application/json"
-    }
-    }
+def ask_question(history,json_mode=False):
+    body = {"contents": history}
+
+    if json_mode:
+        body["generationConfig"] = {"responseMimeType": "application/json"}
+
     for attempt in range(3):
         response = requests.post(url, headers=headers, json=body ,timeout=30)
       
@@ -32,6 +31,9 @@ def ask_question(history):
         elif response.status_code == 503:
             print(f"The server is busy {attempt + 1} of 3 completed.Waiting for 5 seconds....")
             time.sleep(5)
+        else:
+            print(response.status_code,response.text)
+            return None
     return None
 
 
