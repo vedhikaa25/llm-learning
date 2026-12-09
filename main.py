@@ -2,6 +2,9 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from gemini_client import ask_question
 from database import init_db, save_messages, get_history
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 init_db()
 
@@ -18,18 +21,20 @@ class Question(BaseModel):
 
 @app.post("/ask")
 def ask(q: Question):
+    logging.info("Request recieved for session %s", q.session_id)
     history = get_history(q.session_id)
     history.append({"role" : "user" , "parts" : [{"text" : q.question}]})
 
     answer = ask_question(history)
 
     if answer is None:
-        history.pop()
+        logging.error("Gemini failed for session %s",q.session_id)
         raise HTTPException(status_code=502,detail="The AI Service failed")
 
     save_messages(q.session_id, "user" ,q.question)
     save_messages(q.session_id, "model" ,answer)
 
+    logging.info("Answer saved for session %s",q.session_id)
     return {"answer" : answer}
 
 class Message(BaseModel):

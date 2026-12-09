@@ -2,6 +2,9 @@ import os
 import requests
 from dotenv import load_dotenv
 import time
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 
 load_dotenv()
@@ -29,9 +32,11 @@ def ask_question(history,json_mode=False):
              return data["candidates"][0]["content"]["parts"][0]["text"]
         
         elif response.status_code == 503:
+            logging.warning("Gemini busy(attempt %s of 3), waiting for 5 seconds",attempt+1)
             print(f"The server is busy {attempt + 1} of 3 completed.Waiting for 5 seconds....")
             time.sleep(5)
         else:
+            logging.error("Gemini returned %s: %s",response.status_code,response.text)
             print(response.status_code,response.text)
             return None
     return None
