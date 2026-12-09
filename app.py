@@ -1,12 +1,16 @@
 import streamlit as st
 import requests
+import uuid
 
 BASE_URL = "http://127.0.0.1:8000"
-SESSION_ID = "streamlit1"
+if "SESSION_ID" not in st.session_state:
+     my_id = uuid.uuid4()
+     my_id = str(my_id)
+     st.session_state.SESSION_ID = my_id
 
 def load_history():
     try:
-        response = requests.get(f"{BASE_URL}/history/{SESSION_ID}",timeout=10)
+        response = requests.get(f"{BASE_URL}/history/{ st.session_state.SESSION_ID}",timeout=10)
         response.raise_for_status()
     except requests.RequestException:
         return None
@@ -21,11 +25,13 @@ def load_history():
 st.title("My AI ChatBot")
 
 if "messages" not in st.session_state:
+      
     history = load_history()
     if history is None:
         st.warning("Could not reach the server .Start it and refresh")
         history=[]
-        st.session_state.messages = history
+
+    st.session_state.messages = history
 
 for m in st.session_state.messages:
     with st.chat_message(m["role"]):
@@ -40,7 +46,7 @@ if question:
 
     response = requests.post(
         f"{BASE_URL}/ask",
-        json={"session_id" : "streamlit1", "question" : question},
+        json={"session_id" : st.session_state.SESSION_ID, "question" : question},
         timeout=60
     )
 
@@ -52,3 +58,14 @@ if question:
     st.session_state.messages.append({"role" : "assistant", "text": answer})    
     with st.chat_message("assistant"):
         st.write(answer)
+
+if st.button("New Conversation"):
+    my_id = uuid.uuid4()
+    my_id = str(my_id)
+    st.session_state.SESSION_ID = my_id
+    st.session_state.messages = []
+   
+   
+
+
+
