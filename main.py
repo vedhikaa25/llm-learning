@@ -51,3 +51,15 @@ def notebook(m: Message):
     sessions[m.session_id].append(m.text)
 
     return {"page": sessions[m.session_id]}
+
+
+@app.get("/history/{session_id}")
+def history(session_id: str):
+    messages = get_history(session_id)
+
+    result = []
+
+    for m in messages:
+        result.append({"role": m["role"], "text": m["parts"][0]["text"]})
+
+    return {"messages" : result}
