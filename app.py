@@ -1,12 +1,13 @@
 import streamlit as st
 import requests
 import uuid
+import os
 
 
 def new_sessionid():
     return str(uuid.uuid4())
 
-BASE_URL = "http://127.0.0.1:8000"
+BACKEND_URL = os.getenv("BACKEND_URL")
 if "SESSION_ID" not in st.session_state:
      st.session_state.SESSION_ID = new_sessionid()
 
