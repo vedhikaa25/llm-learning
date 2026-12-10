@@ -63,3 +63,8 @@ def history(session_id: str):
         result.append({"role": m["role"], "text": m["parts"][0]["text"]})
 
     return {"messages" : result}
+
+@app.get("/health")
+def health():
+    return {"status" : "ok" }
+
