@@ -54,7 +54,7 @@ if question:
         st.write(question)
 
     response = requests.post(
-        f"{BASE_URL}/ask",
+        f"{BACKEND_URL}/ask",
         json={"session_id" : st.session_state.SESSION_ID, "question" : question},
         timeout=60
     )
