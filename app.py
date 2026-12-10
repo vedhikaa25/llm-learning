@@ -2,11 +2,14 @@ import streamlit as st
 import requests
 import uuid
 
+
+def new_sessionid():
+    return str(uuid.uuid4())
+
 BASE_URL = "http://127.0.0.1:8000"
 if "SESSION_ID" not in st.session_state:
-     my_id = uuid.uuid4()
-     my_id = str(my_id)
-     st.session_state.SESSION_ID = my_id
+     st.session_state.SESSION_ID = new_sessionid()
+
 
 def load_history():
     try:
@@ -23,6 +26,11 @@ def load_history():
 
 
 st.title("My AI ChatBot")
+
+
+if st.button("New Conversation"):
+    st.session_state.SESSION_ID = new_sessionid()
+    st.session_state.messages = [] 
 
 if "messages" not in st.session_state:
       
@@ -59,12 +67,7 @@ if question:
     with st.chat_message("assistant"):
         st.write(answer)
 
-if st.button("New Conversation"):
-    my_id = uuid.uuid4()
-    my_id = str(my_id)
-    st.session_state.SESSION_ID = my_id
-    st.session_state.messages = []
-   
+
    
 
 
