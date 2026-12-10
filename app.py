@@ -14,7 +14,7 @@ if "SESSION_ID" not in st.session_state:
 
 def load_history():
     try:
-        response = requests.get(f"{BASE_URL}/history/{ st.session_state.SESSION_ID}",timeout=10)
+        response = requests.get(f"{BACKEND_URL}/history/{ st.session_state.SESSION_ID}",timeout=10)
         response.raise_for_status()
     except requests.RequestException:
         return None
